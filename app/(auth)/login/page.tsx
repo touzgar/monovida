@@ -1,0 +1,271 @@
+"use client";
+
+import { useState } from "react";
+import { signIn } from "next-auth/react";
+import { useRouter, useSearchParams } from "next/navigation";
+import Link from "next/link";
+import Image from "next/image";
+import { Eye, EyeOff, Loader2 } from "lucide-react";
+
+function GoogleIcon() {
+  return (
+    <svg viewBox="0 0 24 24" className="w-5 h-5" aria-hidden="true">
+      <path
+        d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"
+        fill="#4285F4"
+      />
+      <path
+        d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z"
+        fill="#34A853"
+      />
+      <path
+        d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l2.85-2.22.81-.62z"
+        fill="#FBBC05"
+      />
+      <path
+        d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z"
+        fill="#EA4335"
+      />
+    </svg>
+  );
+}
+
+export default function LoginPage() {
+  const router = useRouter();
+  const searchParams = useSearchParams();
+  const callbackUrl = searchParams.get("callbackUrl") ?? "/";
+
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
+  const [showPassword, setShowPassword] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const [loading, setLoading] = useState(false);
+  const [googleLoading, setGoogleLoading] = useState(false);
+
+  const handleCredentials = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setError(null);
+    setLoading(true);
+
+    try {
+      const result = await signIn("credentials", {
+        email,
+        password,
+        redirect: false,
+      });
+
+      if (result?.error) {
+        setError("Email ou mot de passe incorrect.");
+      } else {
+        router.push(callbackUrl);
+        router.refresh();
+      }
+    } catch {
+      setError("Une erreur est survenue. Réessayez.");
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const handleGoogle = async () => {
+    setGoogleLoading(true);
+    await signIn("google", { callbackUrl });
+  };
+
+  return (
+    <div className="min-h-screen flex">
+      {/* ── Left panel: brand visual ─────────────────────────────── */}
+      <div className="hidden lg:flex lg:w-[55%] relative overflow-hidden bg-[#1C1B18]">
+        <Image
+          src="https://images.unsplash.com/photo-1558642452-9d2a7deb7f62?w=1400&h=1800&fit=crop&q=80"
+          alt="MONOVIDA artisan jars"
+          fill
+          className="object-cover opacity-50"
+          priority
+        />
+        <div className="absolute inset-0 bg-gradient-to-b from-[#1C1B18]/60 via-[#1C1B18]/30 to-[#1C1B18]/80" />
+
+        <div className="relative z-10 flex flex-col justify-between p-14 w-full">
+          {/* Logo */}
+          <Link href="/">
+            <span className="text-white font-bold text-base tracking-[0.4em] uppercase">
+              MONOVIDA
+            </span>
+          </Link>
+
+          {/* Quote */}
+          <div>
+            <p className="text-[#C9A96E] text-xs tracking-[0.4em] uppercase font-medium mb-4">
+              Artisan. Pur. Naturel.
+            </p>
+            <h2 className="font-display text-5xl xl:text-6xl font-bold text-white leading-tight mb-5">
+              Chaque pot
+              <br />
+              <em className="italic text-[#C9A96E]">raconte</em>
+              <br />
+              une histoire.
+            </h2>
+            <p className="text-white/50 text-base leading-relaxed max-w-sm">
+              Du miel sauvage aux confitures artisanales — chaque bocal
+              MONOVIDA est préparé à la main avec des ingrédients d&apos;exception.
+            </p>
+
+            {/* Feature pills */}
+            <div className="flex flex-wrap gap-3 mt-8">
+              {[
+                "🍯 Miel Brut",
+                "🫙 Confitures Bio",
+                "🍫 Pâtes Chocolat",
+                "🫒 Huiles Premium",
+              ].map((item) => (
+                <div
+                  key={item}
+                  className="px-4 py-2 border border-white/20 text-white/70 text-xs tracking-wider backdrop-blur-sm"
+                >
+                  {item}
+                </div>
+              ))}
+            </div>
+          </div>
+        </div>
+      </div>
+
+      {/* ── Right panel: form ──────────────────────────────────────── */}
+      <div className="w-full lg:w-[45%] flex items-center justify-center bg-[#FAFAF7] px-8 sm:px-14 py-16">
+        <div className="w-full max-w-[400px]">
+          {/* Mobile logo */}
+          <Link href="/" className="lg:hidden block mb-10">
+            <span className="text-[#1C1B18] font-bold text-sm tracking-[0.4em] uppercase">
+              MONOVIDA
+            </span>
+          </Link>
+
+          {/* Heading */}
+          <p className="text-[#C9A96E] text-xs tracking-[0.4em] uppercase font-medium mb-2">
+            Connexion
+          </p>
+          <h1 className="font-display text-4xl font-bold text-[#1C1B18] mb-1">
+            Bon retour.
+          </h1>
+          <p className="text-[#8C8680] text-sm mb-8">
+            Pas encore de compte ?{" "}
+            <Link
+              href="/register"
+              className="text-[#C9A96E] hover:underline font-medium"
+            >
+              S&apos;inscrire
+            </Link>
+          </p>
+
+          {/* Error banner */}
+          {error && (
+            <div className="mb-5 px-4 py-3 bg-red-50 border border-red-200 text-red-700 text-sm">
+              {error}
+            </div>
+          )}
+
+          {/* Google OAuth */}
+          <button
+            onClick={handleGoogle}
+            disabled={googleLoading}
+            className="w-full flex items-center justify-center gap-3 border border-[#E8E4DC] bg-white text-[#1C1B18] text-sm font-medium py-3.5 px-6 hover:border-[#C9A96E] hover:bg-[#FAFAF7] transition-all duration-200 disabled:opacity-60 mb-5"
+          >
+            {googleLoading ? (
+              <Loader2 size={18} className="animate-spin text-[#8C8680]" />
+            ) : (
+              <GoogleIcon />
+            )}
+            Continuer avec Google
+          </button>
+
+          {/* Divider */}
+          <div className="flex items-center gap-3 mb-5">
+            <div className="flex-1 h-px bg-[#E8E4DC]" />
+            <span className="text-[#8C8680] text-xs tracking-wider uppercase">
+              ou
+            </span>
+            <div className="flex-1 h-px bg-[#E8E4DC]" />
+          </div>
+
+          {/* Credentials form */}
+          <form onSubmit={handleCredentials} className="space-y-4">
+            <div>
+              <label className="block text-xs font-semibold text-[#1C1B18] tracking-wider uppercase mb-2">
+                Adresse e-mail
+              </label>
+              <input
+                type="email"
+                value={email}
+                onChange={(e) => setEmail(e.target.value)}
+                placeholder="vous@exemple.com"
+                required
+                autoComplete="email"
+                className="w-full border border-[#E8E4DC] bg-white text-[#1C1B18] placeholder-[#C4BFB8] text-sm px-4 py-3.5 outline-none focus:border-[#C9A96E] transition-colors duration-200"
+              />
+            </div>
+
+            <div>
+              <div className="flex items-center justify-between mb-2">
+                <label className="block text-xs font-semibold text-[#1C1B18] tracking-wider uppercase">
+                  Mot de passe
+                </label>
+                <button
+                  type="button"
+                  className="text-xs text-[#C9A96E] hover:underline"
+                >
+                  Oublié ?
+                </button>
+              </div>
+              <div className="relative">
+                <input
+                  type={showPassword ? "text" : "password"}
+                  value={password}
+                  onChange={(e) => setPassword(e.target.value)}
+                  placeholder="••••••••"
+                  required
+                  autoComplete="current-password"
+                  className="w-full border border-[#E8E4DC] bg-white text-[#1C1B18] placeholder-[#C4BFB8] text-sm px-4 py-3.5 pr-12 outline-none focus:border-[#C9A96E] transition-colors duration-200"
+                />
+                <button
+                  type="button"
+                  onClick={() => setShowPassword(!showPassword)}
+                  className="absolute right-4 top-1/2 -translate-y-1/2 text-[#8C8680] hover:text-[#1C1B18] transition-colors"
+                >
+                  {showPassword ? <EyeOff size={16} /> : <Eye size={16} />}
+                </button>
+              </div>
+            </div>
+
+            <button
+              type="submit"
+              disabled={loading}
+              className="w-full bg-[#1C1B18] text-[#FAFAF7] text-xs font-bold tracking-[0.25em] uppercase py-4 hover:bg-[#C9A96E] transition-colors duration-300 disabled:opacity-60 flex items-center justify-center gap-2 mt-2"
+            >
+              {loading ? (
+                <>
+                  <Loader2 size={16} className="animate-spin" />
+                  Connexion…
+                </>
+              ) : (
+                "Se connecter"
+              )}
+            </button>
+          </form>
+
+          {/* Footer */}
+          <p className="text-center text-[#8C8680] text-xs mt-8 leading-relaxed">
+            En vous connectant, vous acceptez nos{" "}
+            <Link href="#" className="hover:text-[#C9A96E] transition-colors">
+              Conditions d&apos;utilisation
+            </Link>{" "}
+            et notre{" "}
+            <Link href="#" className="hover:text-[#C9A96E] transition-colors">
+              Politique de confidentialité
+            </Link>
+            .
+          </p>
+        </div>
+      </div>
+    </div>
+  );
+}

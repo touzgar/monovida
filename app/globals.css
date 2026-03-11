@@ -1,0 +1,76 @@
+@import "tailwindcss";
+
+:root {
+  --background: #FAFAF7;
+  --foreground: #1C1B18;
+}
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-cream: #FAFAF7;
+  --color-charcoal: #1C1B18;
+  --color-gold: #C9A96E;
+  --color-gold-light: #F0DFB8;
+  --color-stone: #8C8680;
+  --color-sand: #E8E4DC;
+  --color-surface: #F2F1EE;
+  --font-sans: var(--font-geist-sans);
+  --font-mono: var(--font-geist-mono);
+  --font-display: var(--font-cormorant);
+}
+
+body {
+  background: var(--background);
+  color: var(--foreground);
+  font-family: var(--font-geist-sans), system-ui, sans-serif;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+/* Marquee animation */
+@keyframes marquee {
+  0% { transform: translateX(0); }
+  100% { transform: translateX(-50%); }
+}
+
+.animate-marquee {
+  animation: marquee 28s linear infinite;
+}
+
+/* Custom scrollbar */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+::-webkit-scrollbar-track {
+  background: #F2F1EE;
+}
+::-webkit-scrollbar-thumb {
+  background: #C9A96E;
+  border-radius: 0;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: #B8924A;
+}
+
+/* Hide scrollbar for horizontal scrollers */
+.scrollbar-none::-webkit-scrollbar {
+  display: none;
+}
+
+/* Selection */
+::selection {
+  background: #C9A96E;
+  color: white;
+}
+
+/* Font display utility */
+.font-display {
+  font-family: var(--font-cormorant), "Georgia", serif;
+}
+
+/* Smooth scroll */
+html {
+  scroll-behavior: smooth;
+}
