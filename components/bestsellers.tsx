@@ -5,6 +5,7 @@ import { motion } from "framer-motion";
 import { ArrowRight, ShoppingBag } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { useRef, useState, useEffect } from "react";
+import { useCart } from "@/lib/cart-context";
 
 interface Product {
   id: string;
@@ -21,6 +22,7 @@ export default function Bestsellers() {
   const scrollRef = useRef<HTMLDivElement>(null);
   const [products, setProducts] = useState<Product[]>([]);
   const [loading, setLoading] = useState(true);
+  const { addItem } = useCart();
 
   useEffect(() => {
     let active = true;
@@ -97,7 +99,10 @@ export default function Bestsellers() {
                       </div>
                     )}
                     <div className="absolute bottom-0 left-0 right-0 p-3 bg-white/10 backdrop-blur-sm opacity-0 group-hover:opacity-100 translate-y-full group-hover:translate-y-0 transition-all duration-400">
-                      <button className="w-full flex items-center justify-center gap-2 text-white text-xs font-semibold tracking-[0.2em] uppercase py-1.5">
+                      <button
+                        onClick={() => addItem({ id: product.id, name: product.name, price: product.price, image: product.image, category: product.category })}
+                        className="w-full flex items-center justify-center gap-2 text-white text-xs font-semibold tracking-[0.2em] uppercase py-1.5 hover:text-[#C9A96E] transition-colors"
+                      >
                         <ShoppingBag size={13} />
                         Ajouter
                       </button>

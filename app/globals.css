@@ -1,8 +1,24 @@
 @import "tailwindcss";
 
+/* Tell Tailwind v4 to use .dark class instead of prefers-color-scheme */
+@custom-variant dark (&:where(.dark, .dark *));
+
 :root {
   --background: #FAFAF7;
   --foreground: #1C1B18;
+  --surface: #F2F1EE;
+  --surface-2: #E8E4DC;
+  --border: #E8E4DC;
+  --muted: #8C8680;
+}
+
+.dark {
+  --background: #111110;
+  --foreground: #F0EDE8;
+  --surface: #1C1B18;
+  --surface-2: #242320;
+  --border: #2E2D2A;
+  --muted: #6B6862;
 }
 
 @theme inline {
@@ -26,6 +42,7 @@ body {
   font-family: var(--font-geist-sans), system-ui, sans-serif;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
+  transition: background-color 0.2s ease, color 0.2s ease;
 }
 
 /* Marquee animation */

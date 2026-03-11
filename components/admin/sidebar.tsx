@@ -16,6 +16,7 @@ import {
   LogOut,
   ChevronRight,
   ExternalLink,
+  UserCircle,
 } from "lucide-react";
 
 const navItems = [
@@ -27,6 +28,7 @@ const navItems = [
   { href: "/admin/alerts", icon: Bell, label: "Alertes" },
   { href: "/admin/users", icon: Users, label: "Utilisateurs" },
   { href: "/admin/settings", icon: Settings, label: "Paramètres" },
+  { href: "/admin/profile", icon: UserCircle, label: "Mon profil" },
 ];
 
 export default function AdminSidebar() {

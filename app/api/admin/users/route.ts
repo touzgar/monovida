@@ -26,7 +26,7 @@ export async function GET(req: Request) {
     ...(role ? { role: role as "USER" | "ADMIN" } : {}),
   };
 
-  const [users, total] = await Promise.all([
+  const [rawUsers, total] = await Promise.all([
     prisma.user.findMany({
       where,
       orderBy: { createdAt: "desc" },
@@ -38,12 +38,21 @@ export async function GET(req: Request) {
         email: true,
         image: true,
         role: true,
+        password: true,
         createdAt: true,
         _count: { select: { orders: true } },
+        accounts: { select: { provider: true } },
       },
     }),
     prisma.user.count({ where }),
   ]);
+
+  // Transform: don't expose raw password, expose providers list
+  const users = rawUsers.map(({ password, accounts, ...u }) => ({
+    ...u,
+    providers: accounts.map((a) => a.provider),
+    hasPassword: !!password,
+  }));
 
   return NextResponse.json({ users, total, page, limit });
 }

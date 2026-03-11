@@ -4,8 +4,10 @@ import Image from "next/image";
 import { motion } from "framer-motion";
 import { ArrowRight, Star } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { useI18n } from "@/lib/i18n";
 
 export default function Hero() {
+  const { t } = useI18n();
   return (
     <section className="relative min-h-screen bg-[#1C1B18] overflow-hidden flex items-center">
       {/* Background */}
@@ -42,7 +44,7 @@ export default function Hero() {
             >
               <span className="w-1.5 h-1.5 rounded-full bg-[#C9A96E] animate-pulse" />
               <span className="text-[#C9A96E] text-xs tracking-[0.3em] uppercase font-medium">
-                Nouvelle Collection Printemps 2026
+                {t.hero.label}
               </span>
             </motion.div>
 
@@ -53,11 +55,11 @@ export default function Hero() {
               transition={{ duration: 0.8, delay: 0.15 }}
               className="font-display text-[clamp(4rem,10vw,9rem)] font-bold leading-[0.9] tracking-tight text-white mb-8"
             >
-              PUR.
+              {t.hero.line1}
               <br />
-              <em className="not-italic text-[#C9A96E]">BRUT.</em>
+              <em className="not-italic text-[#C9A96E]">{t.hero.line2}</em>
               <br />
-              ARTISAN.
+              {t.hero.line3}
             </motion.h1>
 
             {/* Subtitle */}
@@ -67,11 +69,7 @@ export default function Hero() {
               transition={{ duration: 0.7, delay: 0.3 }}
               className="text-white/55 text-lg leading-relaxed max-w-md mb-10 font-light"
             >
-              Des bocaux en verre remplis de miel brut, confitures biologiques
-              et pates artisanales —{" "}
-              <span className="text-white/80">
-                chaque pot raconte une histoire d&apos;authenticite.
-              </span>
+              {t.hero.subtitle}
             </motion.p>
 
             {/* CTAs */}
@@ -82,14 +80,14 @@ export default function Hero() {
               className="flex flex-col sm:flex-row gap-4 mb-16"
             >
               <Button variant="gold" size="lg" className="group gap-3">
-                Decouvrir la boutique
+                {t.hero.cta}
                 <ArrowRight
                   size={16}
                   className="group-hover:translate-x-1 transition-transform duration-300"
                 />
               </Button>
               <Button variant="light-outline" size="lg">
-                Nos collections
+                {t.hero.secondary}
               </Button>
             </motion.div>
 

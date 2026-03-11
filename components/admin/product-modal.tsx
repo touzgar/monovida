@@ -1,7 +1,9 @@
 "use client";
 
 import { useState, useEffect } from "react";
-import { X, Loader2, Package } from "lucide-react";
+import { X, Loader2, Package, Upload } from "lucide-react";
+import Image from "next/image";
+import { useUploadThing } from "@/lib/uploadthing";
 
 interface ProductModalProps {
   open: boolean;
@@ -78,6 +80,16 @@ export default function ProductModal({ open, onClose, onSave, product }: Product
       [name]: type === "checkbox" ? (e.target as HTMLInputElement).checked : value,
     }));
   };
+
+  const [imgUploading, setImgUploading] = useState(false);
+  const { startUpload: uploadProductImg } = useUploadThing("productImageUploader", {
+    onClientUploadComplete: (res) => {
+      const url = res[0]?.ufsUrl ?? res[0]?.url;
+      if (url) setForm((prev) => ({ ...prev, image: url }));
+      setImgUploading(false);
+    },
+    onUploadError: () => setImgUploading(false),
+  });
 
   const slugify = (str: string) =>
     str
@@ -242,18 +254,42 @@ export default function ProductModal({ open, onClose, onSave, product }: Product
               />
             </div>
 
-            {/* Image URL */}
+            {/* Image - Upload + URL */}
             <div className="col-span-2">
               <label className="block text-xs font-semibold text-[#1C1B18] uppercase tracking-wider mb-1.5">
-                URL de l&apos;image
+                Image du produit
               </label>
-              <input
-                name="image"
-                value={form.image}
-                onChange={handleChange}
-                placeholder="https://..."
-                className="w-full px-3 py-2.5 border border-[#E8E4DC] rounded-lg text-sm text-[#1C1B18] placeholder:text-[#8C8680] focus:outline-none focus:border-[#C9A96E] transition-colors"
-              />
+              <div className="flex gap-2 items-start">
+                <input
+                  name="image"
+                  value={form.image}
+                  onChange={handleChange}
+                  placeholder="https://..."
+                  className="flex-1 px-3 py-2.5 border border-[#E8E4DC] rounded-lg text-sm text-[#1C1B18] placeholder:text-[#8C8680] focus:outline-none focus:border-[#C9A96E] transition-colors"
+                />
+                <label className={`flex items-center gap-1.5 px-3 py-2.5 rounded-lg text-xs font-bold uppercase tracking-wider cursor-pointer transition-colors border ${imgUploading ? "border-[#E8E4DC] text-[#8C8680] cursor-not-allowed" : "border-[#C9A96E] text-[#C9A96E] hover:bg-[#C9A96E] hover:text-white"}`}>
+                  <input
+                    type="file"
+                    accept="image/*"
+                    className="sr-only"
+                    disabled={imgUploading}
+                    onChange={async (e) => {
+                      const file = e.target.files?.[0];
+                      if (!file) return;
+                      setImgUploading(true);
+                      await uploadProductImg([file]);
+                      e.target.value = "";
+                    }}
+                  />
+                  {imgUploading ? <Loader2 size={13} className="animate-spin" /> : <Upload size={13} />}
+                  {imgUploading ? "…" : "Upload"}
+                </label>
+              </div>
+              {form.image && (
+                <div className="mt-2 relative w-16 h-16 rounded-lg overflow-hidden border border-[#E8E4DC]">
+                  <Image src={form.image} alt="preview" fill className="object-cover" />
+                </div>
+              )}
             </div>
 
             {/* Badge */}
